@@ -18,14 +18,27 @@
   if(q)lite=q[1]==='1';
   else lite=(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(n.deviceMemory&&n.deviceMemory<=2)||(n.connection&&n.connection.saveData);
   if(lite)document.documentElement.classList.add('lite');
-  document.documentElement.classList.add('thanksgiving');
+  /* Christmas takes over at 10:59 PM on Nov 26, 2026. Preview with ?season=christmas or ?season=thanksgiving. */
+  var cut=new Date(2026,10,26,22,59,0).getTime(),s=location.search.match(/[?&]season=(christmas|thanksgiving)/);
+  var xmas=s?s[1]==='christmas':Date.now()>=cut;
+  document.documentElement.classList.add(xmas?'christmas':'thanksgiving');
+  if(!xmas&&!s)setTimeout(function(){location.reload()},cut-Date.now()+500);
+  /* From midnight on Nov 27 the Christmas theme wears the Santa crest. The swap happens live, no reload.
+     The ?season=christmas preview always shows it. */
+  var santaAt=new Date(2026,10,27,0,0,0).getTime(),forceSanta=!!s&&s[1]==='christmas';
+  function icons(dir){document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function(l){l.href=l.getAttribute('href').replace(/^icons\//,dir)})}
+  function santa(){document.documentElement.classList.add('santa');icons('christmas/santa-icons/')}
+  if(xmas){
+    if(forceSanta||Date.now()>=santaAt)santa();
+    else{icons('christmas/icons/');setTimeout(santa,santaAt-Date.now()+200)}
+  }
 })();
 </script>
 <link rel="preload" href="corvus-logo.png" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Non-blocking web fonts: the page renders immediately with system fonts. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Orbitron:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600&family=Orbitron:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Palette and type follow corvusstrategicsolutions.com: black, steel gray, Corvus red, muted gold.
    Performance: animations only use transform and opacity; no animated filters or shadows. */
@@ -713,6 +726,163 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
 @media(max-width:560px){.loader-season{font-size:8px;letter-spacing:.12em;gap:8px}.loader-season>span{width:20px}.loader-autumn-leaf{width:calc(var(--ls)*.7);height:calc(var(--ls)*.7)}}
 @media(prefers-reduced-motion:reduce){.loader-autumn-leaf{animation:none}}
 
+/* ---------- Christmas (html.christmas from 10:59 PM Nov 26): evergreen, Corvus red, warm gold, light snow ---------- */
+.xm,.snow,.loader-snow,.xmas-lights,.loader-star,.loader-greet{display:none}
+html.christmas .tg{display:none}
+html.christmas .xm{display:inline}
+.loader-season b{font-weight:inherit}
+html.christmas{--red:#c8102e;--red-hot:#ff5a6a;--red-soft:#c8102e40;--gold:#e0c27a;--gold-soft:#e0c27a40;--line:#1f3a2c}
+.christmas body{background:#06100b}
+.christmas body::before{background-image:url("christmas/backdrop.jpg");opacity:.45}
+.christmas body::after{background:radial-gradient(ellipse at 0 15%,#c8102e1c,transparent 45%),radial-gradient(ellipse at 100% 90%,#1f6b4228,transparent 50%),linear-gradient(120deg,#050b0838,#04070673)}
+.christmas .company-logo{content:url("christmas/corvus-logo.png")}
+.christmas .lk-crest,.christmas .sb-crest{background-image:url("christmas/corvus-logo.png")}
+.christmas .lk-word::before{background-image:url("christmas/corvus-logo.png")}
+.christmas .lk-shine{-webkit-mask-image:url("christmas/corvus-logo.png");mask-image:url("christmas/corvus-logo.png")}
+/* Santa crest (html.santa, from midnight Nov 27). Same 768x216 lockup layout as the regular logo. */
+.christmas.santa .company-logo{content:url("christmas/corvus-logo-santa.png")}
+.christmas.santa .lk-crest,.christmas.santa .sb-crest,.christmas.santa .lk-word::before{background-image:url("christmas/corvus-logo-santa.png")}
+.christmas.santa .lk-shine{-webkit-mask-image:url("christmas/corvus-logo-santa.png");mask-image:url("christmas/corvus-logo-santa.png")}
+.christmas .topbar,.christmas .statusbar{
+  border-color:#e0c27a40;
+  background:radial-gradient(ellipse 38% 160% at 0% 0%,#c8102e2e,transparent 62%),radial-gradient(ellipse 32% 160% at 100% 100%,#1f6b4233,transparent 62%),linear-gradient(115deg,#13261dd9,#111614 50%,#1b1214);
+  box-shadow:inset 0 1px 0 #ffffff1f,0 12px 32px #0008;
+}
+.christmas .topbar::before,.christmas .statusbar::after{--b:#e0c27a80}
+.christmas .tile{background:linear-gradient(135deg,#12221a6b,#0c100e8c);border-color:#e0c27a33;box-shadow:inset 0 1px 0 #ffffff14,0 6px 20px #0004}
+.christmas .tile::before{background:linear-gradient(120deg,#c8102e26,#0c1a1214 70%)}
+.christmas .tile::after{background:linear-gradient(90deg,transparent,#e0c27a59,transparent)}
+.christmas .tile:hover,.christmas .tile:focus-visible{border-color:#e0c27a99;outline:2px solid #e0c27a70;outline-offset:2px}
+.christmas .tile .name,.christmas .tile .desc{text-shadow:0 1px 4px #000,0 2px 12px #0009}
+.christmas .tile .desc{color:#dfe5e1}
+.christmas .tile .logo::before{opacity:.35}
+.christmas .tile:hover .logo::before{opacity:.65}
+.christmas .spot{background:radial-gradient(circle,#ff5a6a1a,transparent 65%)}
+.christmas kbd{background:linear-gradient(135deg,#9a1226,#1d3a2a);border-color:#e0c27a40;color:#fff}
+.christmas .tag{color:#e0c27a;border-color:#e0c27a30;background:#e0c27a09}
+.christmas .tag::before{background:#e3354a}
+.christmas .clock{border-color:#e0c27a26;background:#050b0880}
+.christmas .clock-time{color:#f6f1e6}
+.christmas .launcher-intro .eyebrow{color:#a9b8ae}
+.christmas .launcher-intro .eyebrow .dot{background:#e3354a}
+.christmas .launcher-intro h1{color:#f4f6f4}
+.christmas .launcher-intro h1 em{color:#bfcdc4}
+.christmas .launcher-intro .hint{color:#8f9d94}
+.christmas .season-label{color:#f0d48a}
+.christmas .season-label svg{transform:none}
+.christmas .launcher-season .harvest-toggle{border-color:#e0c27a30;color:#a9b8ae}
+.christmas .harvest-atmosphere,.christmas .loader-autumn{display:none}
+
+/* Draped strings of lights (built by xmasLights). Bulbs swing from their sockets in a wave
+   while a brightness chase runs down the string; only transform and opacity animate. */
+.lights{position:absolute;pointer-events:none;--sway:14deg}
+.lights .wire{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 2px 2px #0008)}
+.bulb{position:absolute;width:var(--bw);height:var(--bh);margin-left:calc(var(--bw) / -2);transform-origin:50% 0;animation:bulb-sway 2.6s ease-in-out calc(var(--i) * -.21s) infinite alternate}
+.bulb::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:30%;z-index:1;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,#252d29,#77857c 45%,#252d29)}
+.bulb b{position:absolute;left:0;right:0;top:22%;bottom:0;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 36% 30%,#fff 0 9%,var(--b) 38%,var(--d) 100%)}
+.bulb b::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#05080a;opacity:0;animation:bulb-dim 1.9s ease-in-out calc(var(--i) * -.24s) infinite}
+.bulb i{position:absolute;left:50%;top:62%;width:calc(var(--bw) * 6);height:calc(var(--bw) * 6);margin:calc(var(--bw) * -3) 0 0 calc(var(--bw) * -3);border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);opacity:.6;animation:bulb-glow 1.9s ease-in-out calc(var(--i) * -.24s) infinite}
+@keyframes bulb-sway{from{transform:rotate(calc(var(--sway) * -1))}to{transform:rotate(var(--sway))}}
+@keyframes bulb-dim{0%,100%{opacity:0}50%{opacity:.68}}
+@keyframes bulb-glow{0%,100%{opacity:.65}50%{opacity:.05}}
+html.christmas .xmas-lights{display:block;left:6px;right:6px;top:calc(100% - 7px);z-index:3;--sway:11deg}
+.christmas .topbar{margin-bottom:22px}
+/* The falling snow piles up on top of the bars and tiles, so the red accent lines step aside. */
+.christmas .topbar::after,.christmas .statusbar::before{display:none}
+.christmas .statusbar{margin-top:8px}
+.snow-canvas{position:absolute;left:0;top:0}
+/* The snowman stands on the status bar in front of this tile's corner arrow. */
+.christmas .tile[data-key="9"] .go{opacity:0}
+
+/* Number keys become hanging glass ornaments: red, green and gold down the columns. */
+.christmas .key{
+  border-radius:50%;border:1px solid #ffffff38;color:#fff;text-shadow:0 1px 2px #0009;
+  background:radial-gradient(circle at 34% 28%,#ffffffb0 0 6%,var(--orn) 34%,var(--orn-d) 100%);
+  box-shadow:0 4px 10px #0009,inset 0 -3px 6px #0005;transform-origin:50% -6px;transition:transform .45s cubic-bezier(.3,1.6,.5,1);
+}
+.christmas .key::before{inset:auto;left:34%;width:32%;top:-5px;height:6px;z-index:1;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,#7d5f22,#f5dc95,#7d5f22);opacity:1}
+.christmas .tile:hover .key,.christmas .tile:focus-visible .key{transform:rotate(14deg)}
+.christmas .tile[data-key="1"],.christmas .tile[data-key="4"],.christmas .tile[data-key="7"]{--orn:#e0193a;--orn-d:#5c0612}
+.christmas .tile[data-key="2"],.christmas .tile[data-key="5"],.christmas .tile[data-key="8"]{--orn:#23a85e;--orn-d:#063219}
+.christmas .tile[data-key="3"],.christmas .tile[data-key="6"],.christmas .tile[data-key="9"]{--orn:#e6b54c;--orn-d:#6a4808}
+/* Candy-cane stripe along the top of a hovered tile. */
+.christmas .edge{height:3px;background:repeating-linear-gradient(-45deg,#e3263d 0 6px,#fff4f2 6px 12px);border-radius:2px}
+.christmas .tile{border-color:#e0c27a2e}
+.christmas .tile:hover,.christmas .tile:focus-visible{box-shadow:inset 0 1px 0 #ffffff14,0 0 0 1px #e0c27a40,0 14px 36px #000a,0 0 40px #e3263d1f}
+
+/* Festive glow behind the tiles. */
+.xmas-glow{display:none}
+html.christmas .xmas-glow{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:.55}
+.christmas body::after{background:radial-gradient(ellipse 60% 30% at 50% 0%,#e0c27a14,transparent 70%),radial-gradient(ellipse at 0 15%,#c8102e1c,transparent 45%),radial-gradient(ellipse at 100% 90%,#1f6b4228,transparent 50%),linear-gradient(120deg,#050b0838,#04070673)}
+
+/* Script greeting beside the heading. */
+.christmas .season-label{gap:10px;font:400 clamp(24px,1.9vw,34px)/1 "Great Vibes","Segoe Script",cursive;letter-spacing:0;color:#f2d585;text-shadow:0 0 16px #e9b94a40}
+.christmas .season-label svg{width:20px;height:27px;animation:ornament-swing 3s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes ornament-swing{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+html.lite .season-label svg{animation:none}
+
+/* Snowfall: compositor-only movement, non-interactive. */
+html.christmas .snow{display:block;position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.flake{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);opacity:0;animation:snow-fall var(--d) linear var(--delay) infinite;will-change:transform,opacity}
+.flake i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#ffffffa0 45%,transparent 70%);animation:snow-sway var(--sw) ease-in-out var(--delay) infinite alternate}
+.flake.crystal i{border-radius:0;background:none}
+.flake svg{display:block;width:100%;height:100%}
+@keyframes snow-fall{0%{opacity:0;transform:translate3d(0,-24px,0)}8%{opacity:var(--o)}88%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--drift),calc(100vh + 48px),0)}}
+@keyframes snow-sway{from{transform:translateX(-14px) rotate(0)}to{transform:translateX(14px) rotate(120deg)}}
+.holly{position:absolute;bottom:-6px;width:clamp(90px,8vw,140px);height:auto;opacity:.5}
+.holly-l{left:4px;transform:rotate(14deg)}
+.holly-r{right:4px;transform:scaleX(-1) rotate(14deg)}
+.leaves-paused .flake,.leaves-paused .flake i{animation-play-state:paused}
+
+/* Christmas arrival screen: a winter night split across the two doors, so the scene parts when they open.
+   Top door: sky, stars, moon and a garland of lights. Bottom door: snowy hills and pines. */
+.christmas .door{overflow:hidden;background-color:#04100b}
+.christmas .door-top{background:radial-gradient(ellipse 60% 55% at 50% 100%,#c8102e30,transparent 70%),radial-gradient(ellipse 70% 70% at 82% 0%,#1d3d5c66,transparent 70%),linear-gradient(180deg,#020811,#05130e 72%,#071a11)}
+.christmas .door-bottom{background:radial-gradient(ellipse 60% 55% at 50% 0%,#1f6b4233,transparent 70%),linear-gradient(180deg,#071a11,#04100b)}
+.stars{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;animation:star-twinkle var(--tw) ease-in-out infinite alternate}
+@keyframes star-twinkle{from{opacity:1}to{opacity:.2}}
+.moon{position:absolute;top:9vh;right:11vw;width:clamp(44px,5vw,78px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffdf3,#f1e4bf 58%,#d3bd86);box-shadow:0 0 40px #fff1c459,0 0 120px #fff1c426}
+.bokeh{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:bokeh var(--t) ease-in-out var(--w) infinite alternate}
+@keyframes bokeh{from{opacity:.1;transform:translateY(8px) scale(.9)}to{opacity:.42;transform:translateY(-8px) scale(1.06)}}
+.ground{position:absolute;left:0;bottom:0;width:100%;height:34vh}
+.loader-lights{left:-1%;right:-1%;top:-14px;--sway:12deg}
+.christmas .loader .corner,.christmas .loader-tag{display:none}
+.christmas .seam{background:linear-gradient(90deg,transparent,#e0c27a 15%,#fff 50%,#e0c27a 85%,transparent)}
+.christmas .lk-glow{background:radial-gradient(closest-side,#ff5a6a38,#c8102e18 55%,transparent)}
+.christmas .loader-core{gap:clamp(12px,2.4vh,22px);transform:translate(-50%,-50%)}
+/* Glowing star with slowly turning rays. */
+html.christmas .loader-star{display:block;position:relative;width:clamp(42px,3.8vw,60px);aspect-ratio:1;animation:fade-up .7s ease .1s backwards}
+.loader-star::before{content:"";position:absolute;inset:-130%;border-radius:50%;background:radial-gradient(closest-side,#ffe39a50,#ffcf4a14 45%,transparent);animation:star-pulse 2.2s ease-in-out infinite alternate}
+.loader-star .rays{position:absolute;inset:-90%;border-radius:50%;background:repeating-conic-gradient(#ffe8a82e 0 5deg,transparent 5deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent);mask:radial-gradient(closest-side,#000 15%,transparent);animation:spin 16s linear infinite}
+.loader-star svg{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px #ffd56a99)}
+@keyframes star-pulse{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.christmas .loader-season{color:#e8cd8a}
+.christmas .loader-season>span{width:54px;background:linear-gradient(90deg,transparent,#e0c27a)}
+.christmas .loader-wish{
+  font:400 clamp(46px,5.6vw,88px)/1.05 "Great Vibes","Segoe Script","Brush Script MT",cursive;letter-spacing:0;
+  padding:0 .25em .08em;margin:-.1em 0 -.2em;color:transparent;
+  background:linear-gradient(180deg,#fff7dc 10%,#f2d07c 55%,#b98a35);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 2px 14px #e9b94a40);
+}
+html.christmas .loader-greet{display:block;font:600 clamp(9px,.72vw,11px) "Montserrat","Segoe UI",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#a9bfb2;text-align:center;animation:fade-up .7s ease .9s backwards}
+.christmas .loader-status{width:min(100%,440px);margin-top:6px}
+.christmas .loader-meta{font-family:"Montserrat","Segoe UI",sans-serif;letter-spacing:.13em;color:#a9b8ae}
+.christmas .loader-meta b{color:#f6f1e6}
+/* Candy-cane progress bar: the stripes scroll by transform; progress is revealed with a clip. */
+.christmas .loader-bar{height:8px;border-radius:8px;background:#ffffff12;box-shadow:inset 0 1px 2px #0008,0 0 0 1px #e0c27a30,0 0 18px #e3263d22}
+.christmas .loader-bar i{transform:none!important;overflow:hidden;background:none;clip-path:inset(0 calc((1 - var(--load,0)) * 100%) 0 0 round 8px)}
+.christmas .loader-bar i::before{content:"";position:absolute;top:0;bottom:0;left:-46px;right:0;background:repeating-linear-gradient(-45deg,#e3263d 0 8px,#fff6f2 8px 16px);animation:candy .7s linear infinite}
+@keyframes candy{to{transform:translateX(22.63px)}}
+html.christmas .loader-snow{display:block;position:absolute;inset:0;pointer-events:none;transition:opacity .25s ease}
+html.closing .loader-snow{opacity:0}
+@media(max-width:560px){.moon{right:8vw}.ground{height:26vh}.christmas .loader-wish{font-size:44px}}
+
+html.lite .bulb,html.lite .bulb i,html.lite .bulb b::after,html.lite .stars,html.lite .bokeh,html.lite .loader-star .rays{animation:none}
+html.lite .flake:nth-child(n+16){display:none}
+@media(max-width:680px){.flake:nth-child(n+22){display:none}.holly{opacity:.3;width:70px}}
+@media(prefers-reduced-motion:reduce){.flake{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -723,9 +893,10 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
   <div class="seam"></div><div class="loader-autumn" aria-hidden="true"><span class="loader-autumn-leaf" style="--lx:9%;--ly:18%;--ls:58px;--ld:4s;--lr:-60deg;--sprite:0% 0%"></span><span class="loader-autumn-leaf" style="--lx:25%;--ly:68%;--ls:36px;--ld:5s;--lr:-17deg;--sprite:100% 0%"></span><span class="loader-autumn-leaf" style="--lx:84%;--ly:24%;--ls:48px;--ld:6s;--lr:26deg;--sprite:0% 100%"></span><span class="loader-autumn-leaf" style="--lx:73%;--ly:76%;--ls:34px;--ld:4s;--lr:69deg;--sprite:100% 100%"></span><span class="loader-autumn-leaf" style="--lx:41%;--ly:9%;--ls:28px;--ld:5s;--lr:112deg;--sprite:0% 0%"></span><span class="loader-autumn-leaf" style="--lx:92%;--ly:54%;--ls:39px;--ld:6s;--lr:155deg;--sprite:100% 0%"></span><span class="loader-autumn-leaf" style="--lx:6%;--ly:86%;--ls:30px;--ld:4s;--lr:198deg;--sprite:0% 100%"></span></div>
   <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
   <span class="loader-tag tl">Corvus Protection Group</span>
-  <span class="loader-tag br">Thankful for those who serve</span>
+  <span class="loader-tag br"><span class="tg">Thankful for those who serve</span><span class="xm">Season's greetings to those who serve</span></span>
+  <div class="loader-snow" aria-hidden="true"></div>
 
-  <div class="loader-core"><div class="loader-season"><span></span>Thanksgiving at Corvus<span></span></div>
+  <div class="loader-core"><div class="loader-star" aria-hidden="true"><span class="rays"></span><svg viewBox="0 0 24 24"><defs><linearGradient id="xstar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset=".5" stop-color="#f6d27a"/><stop offset="1" stop-color="#c48f2c"/></linearGradient></defs><path d="m12 1.5 3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9Z" fill="url(#xstar)" stroke="#fff3c4" stroke-width=".5" stroke-linejoin="round"/></svg></div><div class="loader-season"><span></span><b class="tg">Thanksgiving at Corvus</b><b class="xm">Christmas at Corvus</b><span></span></div>
     <div class="lockup">
       <div class="lk-glow"></div>
       <div class="lk-line"></div>
@@ -733,12 +904,76 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
       <div class="lk-word"></div>
       <div class="lk-shine"></div>
     </div>
-    <div class="loader-wish">Happy Thanksgiving</div><div class="loader-status">
+    <div class="loader-wish"><span class="tg">Happy Thanksgiving</span><span class="xm">Merry Christmas</span></div><div class="loader-greet">Season's greetings to those who serve</div><div class="loader-status">
       <div class="loader-meta"><span id="loaderText">Initializing</span><b id="loaderPct">000</b></div>
       <div class="loader-bar"><i id="loaderBar"></i></div>
     </div>
   </div>
 </div>
+<script>
+/* Christmas lights and arrival scene, built right after the loader markup so the first frame is complete. */
+(function(){
+  var root=document.documentElement;
+  var colors=[['#ff2e4a','#7d0a1a'],['#2fe07f','#0b5c30'],['#ffd04f','#8f6200'],['#4fb2ff','#124c8a'],['#fff1c9','#a88d4f']];
+  // Draped string of lights: a twisted wire in swags with glass bulbs hung along each curve.
+  // Drawn in real pixels (rebuilt on resize) so the wire never stretches; the SVG paints once.
+  window.xmasLights=function(box,o){
+    function build(){
+      var W=box.clientWidth;if(!W)return;
+      var S=Math.max(2,Math.round(W/o.swagW)),sw=W/S,top=o.top,H=top+o.sag+o.bh+8;
+      function yAt(x){var t=(x%sw)/sw;return top+4*o.sag*t*(1-t)}
+      var d='M0 '+top;
+      for(var s=0;s<S;s++)d+=' Q'+(s*sw+sw/2)+' '+(top+o.sag*2)+' '+(s+1)*sw+' '+top;
+      var svg='<svg class="wire" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" fill="none" stroke-linecap="round">'+
+        '<path d="'+d+'" stroke="#0b1510" stroke-width="'+o.wire+'"/>'+
+        '<path d="'+d+'" stroke="#34503f" stroke-width="'+(o.wire*.45).toFixed(1)+'" stroke-dasharray="'+o.wire*1.4+' '+o.wire*1.6+'"/></svg>';
+      var html='',i=0;
+      for(s=0;s<S;s++)for(var j=0;j<o.per;j++){
+        var bx=s*sw+(.1+.8*j/(o.per-1))*sw,c=colors[i%5];
+        html+='<span class="bulb" style="left:'+bx.toFixed(1)+'px;top:'+(yAt(bx)-1).toFixed(1)+'px;--b:'+c[0]+';--d:'+c[1]+';--i:'+i+'"><i></i><b></b></span>';i++;
+      }
+      box.style.height=H+'px';box.style.setProperty('--bw',o.bw+'px');box.style.setProperty('--bh',o.bh+'px');
+      box.innerHTML=svg+html;
+    }
+    build();
+    var timer;addEventListener('resize',function(){clearTimeout(timer);timer=setTimeout(build,200)});
+  };
+  if(!root.classList.contains('christmas'))return;
+
+  var top=document.querySelector('.door-top'),bottom=document.querySelector('.door-bottom'),seed=7;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  var sky='';
+  for(var l=0;l<3;l++){
+    var sh=[];
+    for(var k=0;k<34;k++)sh.push((rnd()*100).toFixed(1)+'vw '+(rnd()*44).toFixed(1)+'vh 0 '+(rnd()<.15?'1px':'0')+' #ffffff'+['ff','cc','88'][l]);
+    sky+='<span class="stars" style="box-shadow:'+sh.join(',')+';--tw:'+(1.6+l*.9)+'s"></span>';
+  }
+  sky+='<span class="moon"></span>';
+  function bokeh(n,yMin,yMax){
+    var h='',c=['#ff2e4a','#ffd04f','#2fe07f','#fff1c9'];
+    for(var b=0;b<n;b++)h+='<span class="bokeh" style="--x:'+(rnd()*96).toFixed(1)+'%;--y:'+(yMin+rnd()*(yMax-yMin)).toFixed(1)+'%;--s:'+(30+rnd()*70|0)+'px;--c:'+c[b%4]+';--t:'+(2.5+rnd()*3).toFixed(1)+'s;--w:-'+(rnd()*4).toFixed(1)+'s"></span>';
+    return h;
+  }
+  top.insertAdjacentHTML('beforeend',sky+bokeh(7,35,90)+'<div class="lights loader-lights"></div>');
+  xmasLights(top.querySelector('.loader-lights'),{swagW:380,sag:44,top:14,wire:3,per:6,bw:14,bh:22});
+
+  // Snowy hills with pine silhouettes; trees cluster at the sides so the center stays clear.
+  function tree(x,base,h,o){
+    var p='<g opacity="'+o+'"><rect x="'+(x-h*.04)+'" y="'+(base-h*.12)+'" width="'+h*.08+'" height="'+h*.14+'" fill="#120c08"/>';
+    for(var k=0;k<3;k++){
+      var t=base-h+k*h*.27,b=t+h*.42,hw=h*(.17+k*.075),cy=t+(b-t)*.36;
+      p+='<path d="M'+(x-hw)+' '+b+'L'+x+' '+t+'L'+(x+hw)+' '+b+'Z" fill="#082116"/>';
+      p+='<path d="M'+x+' '+t+'L'+(x+hw*.36)+' '+cy+'L'+(x+hw*.14)+' '+(cy-3)+'L'+x+' '+(cy+2)+'L'+(x-hw*.16)+' '+(cy-3)+'L'+(x-hw*.36)+' '+cy+'Z" fill="#e6eef5" opacity=".85"/>';
+    }
+    return p+'</g>';
+  }
+  var g='<svg class="ground" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="snowf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f7"/><stop offset="1" stop-color="#8ea3b5"/></linearGradient></defs>';
+  g+='<path d="M0 300V205Q260 165 540 192T1080 180T1600 186V300Z" fill="#9fb3c4" opacity=".28"/>';
+  [[70,236,150,.9],[150,244,190,1],[245,238,120,.85],[330,250,160,1],[430,246,95,.7],[600,226,60,.45],[980,222,55,.45],[1150,246,100,.7],[1260,250,165,1],[1355,238,125,.85],[1450,244,195,1],[1540,236,140,.9]].forEach(function(a){g+=tree(a[0],a[1],a[2],a[3])});
+  g+='<path d="M0 300V238Q210 212 430 232T860 228T1280 224T1600 236V300Z" fill="url(#snowf)"/></svg>';
+  bottom.insertAdjacentHTML('beforeend',bokeh(5,5,40)+g);
+})();
+</script>
 
 <div class="app">
 <header class="topbar wrap" aria-label="Corvus Protection Group kiosk">
@@ -756,6 +991,7 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
     <div class="clock-face"><time class="clock-time" id="clockTime"><span id="clockH">--</span><span class="colon">:</span><span id="clockM">--</span></time><span class="clock-seconds" id="clockSeconds" aria-hidden="true">00</span><span class="clock-period" id="clockPeriod">AM</span></div>
     <div class="clock-date" id="clockDate"></div>
   </div>
+  <div class="xmas-lights" aria-hidden="true"></div>
   <div class="spider-drop" aria-hidden="true">
     <div class="spider-reel">
     <svg class="spider" viewBox="0 -60 80 180">
@@ -801,8 +1037,8 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
     <p class="hint">Tap a tile, or press <kbd>1</kbd>–<kbd>9</kbd> on the keyboard.</p>
   </div>
   <div class="launcher-season">
-    <span class="season-label"><span class="real-leaf-accent season-leaf" aria-hidden="true"></span>Happy Thanksgiving</span>
-    <button class="harvest-toggle" id="harvestToggle" type="button" aria-pressed="false" aria-label="Pause or resume falling autumn leaves"><span>Pause leaves</span></button>
+    <span class="season-label"><span class="real-leaf-accent season-leaf tg" aria-hidden="true"></span><svg class="xm" viewBox="0 0 16 21" aria-hidden="true"><rect x="6" y="1.5" width="4" height="3" rx=".6" fill="#c9a24e"/><circle cx="8" cy="1.6" r="1.2" fill="none" stroke="#c9a24e" stroke-width=".8"/><circle cx="8" cy="12.5" r="7.5" fill="#c8102e"/><path d="M.8 11h14.4v3H.8z" fill="#e0c27a" opacity=".9"/><circle cx="5.3" cy="9.3" r="1.8" fill="#fff" opacity=".35"/></svg><span class="tg">Happy Thanksgiving</span><span class="xm">Merry Christmas</span></span>
+    <button class="harvest-toggle" id="harvestToggle" type="button" aria-pressed="false" aria-label="Pause or resume the falling seasonal effect"><span>Pause leaves</span></button>
   </div>
 </section>
 
@@ -882,7 +1118,7 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
       <span class="sb-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>Opens in a new tab</span>
     </div>
     <div class="sb-item sb-right"><span class="ghost" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M12 1C6.5 1 3 5.5 3 11v15l3-2.2 3 2.2 3-2.2 3 2.2 3-2.2 3 2.2V11c0-5.5-3.5-10-9-10Z" fill="#f1f1f3"/><ellipse cx="9" cy="11" rx="1.4" ry="2" fill="#111"/><ellipse cx="15" cy="11" rx="1.4" ry="2" fill="#111"/><ellipse cx="12" cy="16.5" rx="1.3" ry="1.8" fill="#111"/></svg></span>
-      <span class="sb-text"><strong>Corvus Protection Group</strong><small>Thankful for those who serve</small></span>
+      <span class="sb-text"><strong>Corvus Protection Group</strong><small><span class="tg">Thankful for those who serve</span><span class="xm">Season's greetings to those who serve</span></small></span>
       <span class="sb-crest" aria-hidden="true"></span>
     </div>
 </footer>
@@ -953,7 +1189,7 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
     var t=bootMs?Math.min(1,(now-start)/bootMs):1;
     if(!loaded&&now-start<4500)t=Math.min(t,.9);
     var e=1-Math.pow(1-t,3);
-    bar.style.transform='scaleX('+e+')';
+    bar.style.transform='scaleX('+e+')';bar.style.setProperty('--load',e);
     pct.textContent=String(Math.round(e*100)).padStart(3,'0');
     var l=e<.3?'Preparing your shift':e<.7?'Gathering your services':e<1?'Securing your session':'Ready to serve';
     if(l!==lastLabel){label.textContent=l;lastLabel=l}
@@ -1007,13 +1243,368 @@ html.lite .loader-autumn-leaf:nth-child(n+4){display:none}
 })();
 </script>
 <div class="harvest-atmosphere" aria-hidden="true"><span class="falling-leaf" style="--x:3%;--duration:20s;--delay:-3.0s;--size:38px;--drift:80px;--turn:140deg;--flutter:4.2s;--depth:0.62;--sprite:0% 0%"><i></i></span><span class="falling-leaf" style="--x:40%;--duration:22.3s;--delay:-7.7s;--size:29px;--drift:-104px;--turn:-167deg;--flutter:4.9s;--depth:0.48;--sprite:100% 0%"><i></i></span><span class="falling-leaf" style="--x:77%;--duration:24.6s;--delay:-12.4s;--size:47px;--drift:128px;--turn:194deg;--flutter:5.6s;--depth:0.72;--sprite:0% 100%"><i></i></span><span class="falling-leaf" style="--x:14%;--duration:26.9s;--delay:-17.1s;--size:34px;--drift:-152px;--turn:-221deg;--flutter:6.3s;--depth:0.56;--sprite:100% 100%"><i></i></span><span class="falling-leaf" style="--x:51%;--duration:29.2s;--delay:-21.8s;--size:55px;--drift:176px;--turn:248deg;--flutter:7s;--depth:0.62;--sprite:0% 0%"><i></i></span><span class="falling-leaf" style="--x:88%;--duration:31.5s;--delay:-26.5s;--size:31px;--drift:-80px;--turn:-275deg;--flutter:4.2s;--depth:0.48;--sprite:100% 0%"><i></i></span><span class="falling-leaf" style="--x:25%;--duration:33.8s;--delay:-31.2s;--size:43px;--drift:104px;--turn:302deg;--flutter:4.9s;--depth:0.72;--sprite:0% 100%"><i></i></span><span class="falling-leaf" style="--x:62%;--duration:20s;--delay:-35.9s;--size:38px;--drift:-128px;--turn:-329deg;--flutter:5.6s;--depth:0.56;--sprite:100% 100%"><i></i></span><span class="falling-leaf" style="--x:99%;--duration:22.3s;--delay:-40.6s;--size:29px;--drift:152px;--turn:356deg;--flutter:6.3s;--depth:0.62;--sprite:0% 0%"><i></i></span><span class="falling-leaf" style="--x:36%;--duration:24.6s;--delay:-45.3s;--size:47px;--drift:-176px;--turn:-383deg;--flutter:7s;--depth:0.48;--sprite:100% 0%"><i></i></span><span class="falling-leaf" style="--x:73%;--duration:26.9s;--delay:-50.0s;--size:34px;--drift:80px;--turn:410deg;--flutter:4.2s;--depth:0.72;--sprite:0% 100%"><i></i></span><span class="falling-leaf" style="--x:10%;--duration:29.2s;--delay:-54.7s;--size:55px;--drift:-104px;--turn:-437deg;--flutter:4.9s;--depth:0.56;--sprite:100% 100%"><i></i></span><span class="falling-leaf" style="--x:47%;--duration:31.5s;--delay:-59.4s;--size:31px;--drift:128px;--turn:464deg;--flutter:5.6s;--depth:0.62;--sprite:0% 0%"><i></i></span><span class="falling-leaf" style="--x:84%;--duration:33.8s;--delay:-64.1s;--size:43px;--drift:-152px;--turn:-491deg;--flutter:6.3s;--depth:0.48;--sprite:100% 0%"><i></i></span><span class="falling-leaf" style="--x:21%;--duration:20s;--delay:-68.8s;--size:38px;--drift:176px;--turn:518deg;--flutter:7s;--depth:0.72;--sprite:0% 100%"><i></i></span><span class="falling-leaf" style="--x:58%;--duration:22.3s;--delay:-73.5s;--size:29px;--drift:-80px;--turn:-545deg;--flutter:4.2s;--depth:0.56;--sprite:100% 100%"><i></i></span><div class="harvest-corner harvest-corner-left"><span class="real-leaf-accent" style="--sprite:0% 0%"></span><svg viewBox="0 0 80 65" fill="none"><path d="M40 18c-20-15-38 0-34 22 3 16 18 22 28 17 5 4 9 4 14 0 13 5 27-4 28-19 2-22-17-32-36-20Z" fill="#b96c35"/><path d="M30 19c-9 9-10 25 0 37m20-37c9 9 10 25 0 37M40 18v40" stroke="#edab5c" stroke-width="2" opacity=".55"/><path d="M40 19c-1-8 1-13 7-16" stroke="#999156" stroke-width="5" stroke-linecap="round"/><path d="M46 11c9-7 16-4 18 1-10 5-14 3-18-1" fill="#8d954e"/></svg><span class="real-leaf-accent" style="--sprite:100% 100%"></span></div><div class="harvest-corner harvest-corner-right"><span class="real-leaf-accent" style="--sprite:0% 0%"></span><svg viewBox="0 0 80 65" fill="none"><path d="M40 18c-20-15-38 0-34 22 3 16 18 22 28 17 5 4 9 4 14 0 13 5 27-4 28-19 2-22-17-32-36-20Z" fill="#b96c35"/><path d="M30 19c-9 9-10 25 0 37m20-37c9 9 10 25 0 37M40 18v40" stroke="#edab5c" stroke-width="2" opacity=".55"/><path d="M40 19c-1-8 1-13 7-16" stroke="#999156" stroke-width="5" stroke-linecap="round"/><path d="M46 11c9-7 16-4 18 1-10 5-14 3-18-1" fill="#8d954e"/></svg><span class="real-leaf-accent" style="--sprite:100% 100%"></span></div></div>
+<div class="snow" aria-hidden="true"></div>
 <script>
 (function(){
+ var root=document.documentElement,xmas=root.classList.contains('christmas'),noun=xmas?'snow':'leaves';
  var toggles=document.querySelectorAll('.harvest-toggle');
+ toggles.forEach(function(button){button.querySelector('span').textContent='Pause '+noun;});
  toggles.forEach(function(toggle){toggle.addEventListener('click',function(){
-  var paused=document.documentElement.classList.toggle('leaves-paused');
-  toggles.forEach(function(button){button.setAttribute('aria-pressed',String(paused));button.querySelector('span').textContent=paused?'Resume leaves':'Pause leaves';});
+  var paused=root.classList.toggle('leaves-paused');
+  toggles.forEach(function(button){button.setAttribute('aria-pressed',String(paused));button.querySelector('span').textContent=(paused?'Resume ':'Pause ')+noun;});
  });});
+ if(!xmas)return;
+
+ document.querySelector('.company-logo').alt='Corvus Protection Group';
+ // Snowflakes and masthead lights are built here so the Thanksgiving markup stays untouched.
+ var crystal='<svg viewBox="-10 -10 20 20"><g fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/><path d="M-2.2-7 0-5l2.2-2M-2.2 7 0 5l2.2 2M-7.1-1.6-4.3-2.5-5-5.3M7.1 1.6 4.3 2.5 5 5.3M-7.1 1.6-4.3 2.5-5 5.3M7.1-1.6 4.3-2.5 5-5.3"/></g></svg>';
+ function flakes(n,box,fall){
+  var html='';
+  for(var i=0;i<n;i++){
+   var big=i%6===0,s=big?14+(i*7)%10:3+(i*5)%6;
+   html+='<span class="flake'+(big?' crystal':'')+'" style="--x:'+((i*37)%100)+'%;--s:'+s+'px;--d:'+(fall+(i*13)%14)+'s;--delay:-'+((i*2.9)%30).toFixed(1)+'s;--drift:'+(((i*53)%120)-60)+'px;--sw:'+(3+(i%4))+'s;--o:'+(.45+((i*7)%5)/10).toFixed(2)+'"><i>'+(big?crystal:'')+'</i></span>';
+  }
+  box.insertAdjacentHTML('beforeend',html);
+ }
+ // Canvas snowfall, drawn in four depth layers: distant specks, mid flakes, fluffy near clumps that tumble,
+ // and a few big out-of-focus flakes drifting past in front. A gusting wind field pushes them around and the
+ // snowfall swells and eases. Mid and near flakes land on the bars, the tiles and the bottom of the screen and
+ // build heightmaps there; piles settle to an angle of repose, glint, lose powder to strong gusts, creep off
+ // the ends and now and then slide off as a slab that lands on whatever is below.
+ // Once the doors open, flakes swirl into the corner above the status bar and build a snowman.
+ function snowfall(box){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=document.createElement('canvas'),ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,1.5),W,H,R=Math.random,PI=Math.PI;
+  cv.className='snow-canvas';box.prepend(cv);
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'}
+  size();addEventListener('resize',function(){size();surfaces=null});
+
+  function sprite(paint){var c=document.createElement('canvas');c.width=c.height=64;paint(c.getContext('2d'));return c}
+  function blob(g,x,y,r,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,'+a+')');gr.addColorStop(.5,'rgba(246,250,255,'+a*.7+')');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  var SOFT=sprite(function(g){blob(g,32,32,32,1)});
+  var CLUMP=sprite(function(g){[[27,30,15],[39,27,13],[34,40,14],[22,41,10],[44,39,10],[31,20,9]].forEach(function(b){blob(g,b[0],b[1],b[2],.9)})});
+  var BOKEH=sprite(function(g){var gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.72,'rgba(255,255,255,.38)');gr.addColorStop(.86,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+
+  var lite=root.classList.contains('lite'),N=lite?170:440,flakes=[],chunks=[],powder=[],feeders=[];
+  function spawn(f,anywhere){
+   var r=R(),L=r<.38?0:r<.82?1:r<.982?2:3;
+   f.L=L;f.s=[.55+R()*.9,1.3+R()*1.6,3+R()*2.8,9+R()*10][L];
+   f.vy=[12+R()*14,28+R()*24,58+R()*34,100+R()*50][L];
+   f.a=[.3+R()*.3,.65+R()*.3,.7+R()*.25,.14+R()*.1][L];
+   f.img=L==3?BOKEH:(L==2||(L==1&&f.s>2.3))?CLUMP:SOFT;
+   f.depth=[.35,.7,1,1.45][L];f.vx=0;
+   f.x=R()*(W+300)-150;f.y=anywhere?R()*H:-12-R()*70;
+   f.ph=R()*6.3;f.fr=.8+R()*1.8;f.amp=(8+R()*22)*f.depth;f.rot=R()*6.3;f.spin=(R()-.5)*2.4;
+   return f;
+  }
+  for(var n=0;n<N;n++)flakes.push(spawn({},true));
+
+  // ---- Surfaces: the bars, the tiles and the bottom of the screen ----
+  var B=3,REPOSE=1.3,sb=document.querySelector('.statusbar');
+  var els=[document.querySelector('.topbar'),sb].concat([].slice.call(document.querySelectorAll('.tile'))),surfaces=null;
+  function build(){
+   surfaces=els.map(function(el){
+    var r=el.getBoundingClientRect(),c=Math.max(2,Math.floor((r.width-18)/B)),h=new Float32Array(c);
+    for(var k=0;k<c;k++){var e=Math.min(1,Math.min(k,c-1-k)/6);h[k]=e*(4.5+R()*1.4+Math.sin(k*.17)*1.6+Math.sin(k*.05)*1.2)}
+    return {el:el,h:h,c:c,max:13,next:5+R()*12,gl:glints(c)};
+   });
+   var c=Math.ceil(W/B)+1,h=new Float32Array(c);
+   for(var k=0;k<c;k++)h[k]=5+Math.sin(k*.06)*2.5+Math.sin(k*.021+1)*2+R();
+   surfaces.push({ground:true,h:h,c:c,max:18,next:1e9,gl:glints(c)});
+  }
+  function glints(c){var g=[];for(var i=0;i<Math.min(14,c/12);i++)g.push({k:R()*c|0,ph:R()*6.3,sp:2+R()*3});return g}
+  function place(s){
+   if(s.ground){s.x0=0;s.y=H+1;s.w=s.c*B;s.ok=true;return}
+   var r=s.el.getBoundingClientRect();s.x0=r.left+9;s.y=r.top;s.w=s.c*B;s.ok=r.width>40&&r.bottom>0&&r.top<H;
+  }
+  function add(s,k,v){
+   k=Math.max(0,Math.min(s.c-1,k));s.h[k]+=v*.5;
+   if(k>0)s.h[k-1]+=v*.25;else s.h[k]+=v*.25;
+   if(k<s.c-1)s.h[k+1]+=v*.25;else s.h[k]+=v*.25;
+  }
+  function hit(x,py,y){
+   for(var i=0;i<surfaces.length;i++){
+    var s=surfaces[i];if(!s.ok||x<s.x0||x>=s.x0+s.w)continue;
+    var k=(x-s.x0)/B|0,top=s.y-s.h[k];
+    if(py<=top+1&&y>=top)return [s,k];
+   }
+  }
+  function chunk(x,y,vx,vy,size,slide){chunks.push({x:x,y:y,vx:vx,vy:vy,s:size,slide:slide||null,py:y})}
+  function settle(s,dt){
+   var h=s.h,c=s.c,k,d,m;
+   for(k=0;k<c;k++)h[k]=Math.max(0,h[k]-.015*dt);
+   for(k=0;k<c-1;k++){
+    d=h[k]-h[k+1];
+    if(d>REPOSE){m=(d-REPOSE)*.3;h[k]-=m;h[k+1]+=m}else if(d<-REPOSE){m=(-d-REPOSE)*.3;h[k]+=m;h[k+1]-=m}
+    if(h[k]>s.max){h[k+1]+=h[k]-s.max;h[k]=s.max}
+   }
+   if(s.ground){if(h[c-1]>s.max)h[c-1]=s.max;return}
+   // Snow piled at an end creeps over the edge and drops off.
+   if(h[0]>2.6){h[0]-=1.2;chunk(s.x0-1,s.y-h[0],-12-R()*20,0,1+R()*1.6)}
+   if(h[c-1]>2.6){h[c-1]-=1.2;chunk(s.x0+s.w+1,s.y-h[c-1],12+R()*20,0,1+R()*1.6)}
+   // Now and then a slab breaks loose and slides off one end.
+   if((s.next-=dt)>0)return;
+   s.next=6+R()*14;
+   var sum=0;for(k=0;k<c;k++)sum+=h[k];
+   if(sum/c<5)return;
+   var left=R()<.5,len=c*(.12+R()*.22)|0,dir=left?-1:1,speed=50+R()*60;
+   for(var j=0;j<len;j++){
+    k=left?j:c-1-j;
+    var take=h[k]*(.75-.45*j/len);h[k]-=take;
+    for(var q=take/1.6;q>0;q--)if(R()<q)chunk(s.x0+k*B+R()*B,s.y-R()*take,0,0,1.2+R()*2.2,{s:s,dir:dir,v:speed*(.8+R()*.4),fall:dir<0?s.x0:s.x0+s.w});
+   }
+  }
+
+  // ---- Wind: a slow drift, gust events, and spatial swirls ----
+  var t=0,base=0,gust=0,gustTo=0,gustT=5;
+  function windAt(x,y){return base+Math.sin(y*.006+t*.8)*9+Math.sin(x*.004-t*.45)*6}
+
+  // ---- Snowman ----
+  var man={a:[0,0,0],u:0,state:0,feed:0,blinkT:3,blink:0,waveT:9,wave:-1,talkT:26,say:'',sayT:0,hatSnow:0,
+   lines:['Merry Christmas!','Stay warm out there!','Happy holidays, officers!','Ho ho ho!','Let it snow!','Stay safe tonight!']};
+  function ease(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}
+  function bounce(x){x=Math.max(0,Math.min(1,x));var n=7.5625,d=2.75;if(x<1/d)return n*x*x;if(x<2/d)return n*(x-=1.5/d)*x+.75;if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;return n*(x-=2.625/d)*x+.984375}
+  function geo(){
+   var r=sb.getBoundingClientRect(),s=surfaces[1],sc=Math.max(.6,Math.min(.92,H/980));
+   var x=r.right-Math.max(64,r.width*.05),k=Math.max(0,Math.min(s.c-1,(x-s.x0)/B|0)),by=r.top-s.h[k]*.6+2;
+   var RR=[22*sc,15.5*sc,11*sc],rr=man.a.map(function(a,i){return Math.min(RR[i],Math.sqrt(a/PI))});
+   var y2=by-RR[0]*1.8-rr[1]*.86,y3=by-RR[0]*1.8-RR[1]*1.72-rr[2]*.9;
+   return {sc:sc,x:x,by:by,R:RR,r:rr,y:[by-rr[0]*.92,y2,y3],ok:r.width>300&&r.top>120};
+  }
+  function stage(){for(var i=0;i<3;i++)if(man.a[i]<PI*Math.pow([22,15.5,11][i]*geoNow.sc,2))return i;return 3}
+  var geoNow;
+
+  function updateMan(dt){
+   var g=geoNow=geo();if(!g.ok)return;
+   var st=stage();
+   if(st<3){
+    if(!root.classList.contains('open'))return;
+    // Pull falling flakes into the snowman: they curve in and stick to the ball being built.
+    man.feed+=dt*(lite?20:30);
+    while(man.feed>=1){
+     man.feed--;
+     var best=null;
+     for(var tries=0;tries<12;tries++){var f=flakes[R()*flakes.length|0];if(f.L>0&&f.L<3&&f.y<g.y[st]-40&&f.y>0&&Math.abs(f.x-g.x)<650){best=f;break}}
+     if(best){feeders.push({x:best.x,y:best.y,vx:best.vx,vy:best.vy,s:Math.max(1.4,Math.min(3,best.s)),life:0});spawn(best)}
+     else feeders.push({x:g.x+(R()-.5)*900,y:-10,vx:0,vy:60,s:1.5+R(),life:0});
+    }
+   }else if(man.state<1){man.state=1}
+   for(var i=feeders.length-1;i>=0;i--){
+    var p=feeders[i],s2=Math.min(st,2),tx=g.x,ty=g.y[s2],dx=tx-p.x,dy=ty-p.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    p.life+=dt;
+    var sp=140+Math.min(220,d*.6),sw=d<160?90:30;
+    var tvx=dx/d*sp-dy/d*sw,tvy=dy/d*sp+dx/d*sw;
+    var k=Math.min(1,dt*(1.2+p.life*2));p.vx+=(tvx-p.vx)*k;p.vy+=(tvy-p.vy)*k;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(d<g.r[s2]+3||p.life>4.5){
+     if(st<3)man.a[st]+=5.2*g.sc*g.sc;
+     feeders.splice(i,1);
+    }
+   }
+   if(man.state>=1){
+    man.u+=dt;
+    if(man.u>7&&man.state<2){man.state=2;man.say='Merry Christmas!';man.sayT=4.5}
+   }
+   if(man.state==2){
+    if((man.blinkT-=dt)<0){man.blink=.16;man.blinkT=2.5+R()*4}
+    man.blink-=dt;
+    if((man.waveT-=dt)<0){man.wave=0;man.waveT=10+R()*9}
+    if(man.wave>=0){
+     man.wave+=dt;
+     if(man.wave>2.4){
+      man.wave=-1;
+      // The wave shakes the snow off his hat.
+      if(man.hatSnow>1.2){var c=man.crown;for(var q=0;q<man.hatSnow*4;q++)chunk(c.x0+R()*(c.x1-c.x0),c.y-R()*man.hatSnow,(R()-.5)*60,-30-R()*40,1+R()*1.4);man.hatSnow=0}
+     }
+    }
+    if((man.talkT-=dt)<0){man.say=man.lines[R()*man.lines.length|0];man.sayT=4.5;man.talkT=28+R()*30}
+   }
+   if(man.sayT>0)man.sayT-=dt;
+  }
+
+  function ball(x,y,r){
+   var g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.05);
+   g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#eef4f9');g.addColorStop(.85,'#c9d7e3');g.addColorStop(1,'#a9bccc');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.8;ctx.stroke();
+  }
+  function line(x1,y1,x2,y2,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  function arm(x,y,a,L,sc){
+   if(L<1)return;
+   var ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L,mx=x+Math.cos(a)*L*.62,my=y+Math.sin(a)*L*.62;
+   line(x,y,ex,ey,2.4*sc,'#4e3219');
+   line(mx,my,mx+Math.cos(a-.65)*L*.3,my+Math.sin(a-.65)*L*.3,1.6*sc,'#5a3a1e');
+   line(ex,ey,ex+Math.cos(a+.5)*L*.18,ey+Math.sin(a+.5)*L*.18,1.3*sc,'#5a3a1e');
+   line(ex,ey,ex+Math.cos(a-.45)*L*.2,ey+Math.sin(a-.45)*L*.2,1.3*sc,'#5a3a1e');
+  }
+  function dot(x,y,r){ctx.fillStyle='#16130f';ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()}
+  function drawMan(wind){
+   var g=geoNow;if(!g||!g.ok||man.a[0]<=0)return;
+   var sc=g.sc,x=g.x,u=man.u,R0=g.R,y=g.y;
+   ctx.fillStyle='rgba(0,8,16,.35)';ctx.beginPath();ctx.ellipse(x+3*sc,g.by+1,g.r[0]*1.15,3.2*sc,0,0,PI*2);ctx.fill();
+   // Arms sit behind the body.
+   if(u>2.8){
+    var L=24*sc*ease((u-2.8)/1.2),ay=y[1]-R0[1]*.15,wa=man.wave>=0?-1.05+Math.sin(man.wave*9)*.45:-.45;
+    arm(x-R0[1]*.75,ay,PI+.45,L,sc);arm(x+R0[1]*.75,ay,wa,L,sc);
+   }
+   for(var i=0;i<3;i++)if(g.r[i]>.5)ball(x,y[i],g.r[i]);
+   if(u<=0)return;
+   for(i=0;i<3;i++){var bp=ease((u-2-i*.25)/.3);if(bp>0)dot(x+R0[1]*.05,y[1]-R0[1]*.42+i*R0[1]*.42,1.8*sc*bp)}
+   // Scarf: a band at the neck and a tail that flutters in the wind.
+   var sp=ease((u-4)/1.2),r3=R0[2],neck=y[2]+r3*.86;
+   if(sp>0){
+    ctx.save();ctx.translate(x,neck);
+    ctx.fillStyle='#c8102e';ctx.beginPath();ctx.ellipse(0,0,r3*1.02*sp+1,3.2*sc,0,0,PI*2);ctx.fill();
+    ctx.fillStyle='#8e0a1f';for(var sx=-2;sx<=2;sx++)ctx.fillRect(sx*r3*.38*sp-1*sc,-2.6*sc,1.6*sc,5.2*sc);
+    ctx.translate(r3*.45,1.5*sc);ctx.rotate(.18+Math.max(-.5,Math.min(.5,-wind*.008))+Math.sin(t*7)*.07);
+    var tl=17*sc*sp;ctx.fillStyle='#c8102e';ctx.fillRect(-2.8*sc,0,5.6*sc,tl);
+    ctx.fillStyle='#8e0a1f';ctx.fillRect(-2.8*sc,tl*.35,5.6*sc,1.6*sc);ctx.fillRect(-2.8*sc,tl*.62,5.6*sc,1.6*sc);
+    ctx.strokeStyle='#ffd9de';ctx.lineWidth=.9;for(var fr=-2;fr<=2;fr++){ctx.beginPath();ctx.moveTo(fr*1.2*sc,tl);ctx.lineTo(fr*1.2*sc,tl+2.6*sc);ctx.stroke()}
+    ctx.restore();
+   }
+   // Head, face and hat tilt together.
+   var tilt=man.state==2?Math.sin(t*.7)*.05+(man.wave>=0?Math.sin(man.wave*4.5)*.05:0):0;
+   ctx.save();ctx.translate(x,y[2]);ctx.rotate(tilt);
+   var ep=ease(u/.45),bl=man.blink>0?.15:1;
+   if(ep>0){ctx.save();ctx.scale(1,bl);dot(-r3*.36,-r3*.22/bl,1.8*sc*ep);dot(r3*.3,-r3*.22/bl,1.8*sc*ep);ctx.restore()}
+   var np=ease((u-.5)/.7);
+   if(np>0){
+    var nl=12*sc*np,ng=ctx.createLinearGradient(0,0,nl,0);ng.addColorStop(0,'#ff9a2e');ng.addColorStop(1,'#e0600a');
+    ctx.fillStyle=ng;ctx.beginPath();ctx.moveTo(-1*sc,-r3*.02-2*sc);ctx.lineTo(nl,r3*.1);ctx.lineTo(-1*sc,-r3*.02+2*sc);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#b84a06';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(nl*.35,-r3*.02-1.2*sc);ctx.lineTo(nl*.42,-r3*.02+.2*sc);ctx.moveTo(nl*.6,-r3*.02-.4*sc);ctx.lineTo(nl*.66,r3*.05+.4*sc);ctx.stroke();
+   }
+   for(i=0;i<5;i++){var mp=ease((u-1.2-i*.14)/.2);if(mp>0){var th=PI*(.28+i*.11);dot(Math.cos(th)*r3*.55-r3*.05,Math.sin(th)*r3*.5+r3*.02,1.05*sc*mp)}}
+   var hp=(u-5.2)/1.4;
+   if(hp>0){
+    var drop=-110*(1-bounce(hp)),brim=-r3*.74+drop,ch=15*sc,cw=r3*.74;
+    ctx.fillStyle='#0f0f10';ctx.beginPath();ctx.ellipse(0,brim,r3*1.28,2.6*sc,0,0,PI*2);ctx.fill();
+    var hg=ctx.createLinearGradient(-cw,0,cw,0);hg.addColorStop(0,'#0b0b0c');hg.addColorStop(.35,'#2e2e31');hg.addColorStop(1,'#080808');
+    ctx.fillStyle=hg;ctx.fillRect(-cw,brim-ch,cw*2,ch);
+    ctx.fillStyle='#1d1d1f';ctx.beginPath();ctx.ellipse(0,brim-ch,cw,1.8*sc,0,0,PI*2);ctx.fill();
+    ctx.fillStyle='#c8102e';ctx.fillRect(-cw,brim-4.6*sc,cw*2,3.2*sc);
+    ctx.fillStyle='#1f8a4c';ctx.beginPath();ctx.ellipse(cw*.45,brim-3.6*sc,2.6*sc,1.2*sc,-.5,0,PI*2);ctx.ellipse(cw*.78,brim-3.4*sc,2.6*sc,1.2*sc,.5,0,PI*2);ctx.fill();
+    ctx.fillStyle='#ff2e4a';ctx.beginPath();ctx.arc(cw*.62,brim-3.9*sc,1.3*sc,0,PI*2);ctx.fill();
+    if(man.hatSnow>.2){
+     var hs=man.hatSnow;ctx.fillStyle='#f4f8fb';ctx.beginPath();ctx.moveTo(-cw-1,brim-ch+1);
+     ctx.quadraticCurveTo(-cw*.6,brim-ch-hs*1.1,0,brim-ch-hs);ctx.quadraticCurveTo(cw*.6,brim-ch-hs*1.1,cw+1,brim-ch+1);ctx.closePath();ctx.fill();
+     ctx.beginPath();ctx.ellipse(-r3*1.02,brim-1,r3*.28,Math.min(2,hs*.4)*sc,0,0,PI*2);ctx.fill();
+    }
+    man.crown={x0:x-cw,x1:x+cw,y:y[2]+brim-ch-man.hatSnow};
+   }
+   ctx.restore();
+   if(man.sayT>0)bubble(man.say,x-r3*1.1,y[2]-r3*1.9-(hp>0?14*sc:0),Math.min(1,(4.5-man.sayT)*4,man.sayT*2));
+  }
+  function bubble(txt,ax,ay,a){
+   ctx.save();ctx.globalAlpha=Math.max(0,a);
+   ctx.font='600 12px Montserrat,"Segoe UI",sans-serif';
+   var w=ctx.measureText(txt).width+22,h=26,x=ax-w,y=ay-h;
+   ctx.fillStyle='rgba(255,255,255,.95)';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;
+   ctx.beginPath();ctx.moveTo(x+10,y);ctx.arcTo(x+w,y,x+w,y+h,10);ctx.arcTo(x+w,y+h,x,y+h,10);ctx.arcTo(x,y+h,x,y,10);ctx.arcTo(x,y,x+w,y,10);ctx.closePath();ctx.fill();
+   ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(x+w-18,y+h-1);ctx.lineTo(x+w+4,y+h+9);ctx.lineTo(x+w-6,y+h-1);ctx.fill();
+   ctx.fillStyle='#14281d';ctx.textBaseline='middle';ctx.fillText(txt,x+11,y+h/2+.5);
+   ctx.restore();
+  }
+
+  function drawFlake(f){
+   ctx.globalAlpha=f.a;
+   if(f.img===SOFT){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(SOFT,f.x-f.s,f.y-f.s,f.s*2,f.s*2);return}
+   var c=Math.cos(f.rot)*dpr,s=Math.sin(f.rot)*dpr;
+   ctx.setTransform(c,s,-s,c,f.x*dpr,f.y*dpr);ctx.drawImage(f.img,-f.s,-f.s,f.s*2,f.s*2);
+  }
+  function drawPile(s){
+   var k,x0=s.x0,y=s.y,hh=s.h,e=s.ground?0:2;
+   ctx.beginPath();ctx.moveTo(x0-e,y+1.5);
+   for(k=0;k<s.c;k++)ctx.lineTo(x0+k*B+B/2,y-hh[k]+1.5);
+   ctx.lineTo(x0+s.w+e,y+1.5);ctx.closePath();ctx.fillStyle='rgba(8,20,30,.4)';ctx.fill();
+   ctx.beginPath();ctx.moveTo(x0-e,y+.5);
+   for(k=0;k<s.c;k++)ctx.lineTo(x0+k*B+B/2,y-hh[k]);
+   ctx.lineTo(x0+s.w+e,y+.5);ctx.closePath();
+   var g=ctx.createLinearGradient(0,y-s.max,0,y);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#e8f0f6');g.addColorStop(1,'#bccddb');
+   ctx.fillStyle=g;ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=.8;ctx.stroke();
+   for(var i=0;i<s.gl.length;i++){
+    var gl=s.gl[i],v=Math.sin(t*gl.sp+gl.ph);if(v<.85||hh[gl.k]<1.5)continue;
+    ctx.globalAlpha=(v-.85)/.15;ctx.fillStyle='#fff';ctx.fillRect(x0+gl.k*B,y-hh[gl.k]+1,1.6,1.6);ctx.globalAlpha=1;
+   }
+  }
+
+  var last=performance.now();
+  function frame(now){
+   requestAnimationFrame(frame);
+   var dt=Math.min(.05,(now-last)/1000);last=now;
+   if(root.classList.contains('leaves-paused'))return;
+   t+=dt;
+   if(!surfaces)build();
+   surfaces.forEach(place);
+   if((gustT-=dt)<0){gustT=5+R()*9;gustTo=R()<.5?(R()<.75?1:-1)*(22+R()*34):0}
+   gust+=(gustTo-gust)*Math.min(1,dt*.9);
+   base=Math.sin(t*.09)*14+Math.sin(t*.31+1)*6+gust;
+   // Snowfall swells and eases but never drops below a steady fall.
+   var heavy=.8+.2*(.5+.5*Math.sin(t*.05-1.2)),active=N*heavy,i,f,h;
+
+   for(i=0;i<flakes.length;i++){
+    f=flakes[i];
+    if(f.idle){if(i<active){spawn(f);f.idle=false}else continue}
+    var py=f.y;f.ph+=dt*f.fr;
+    var tv=windAt(f.x,f.y)*f.depth+Math.cos(f.ph)*f.amp;
+    f.vx+=(tv-f.vx)*Math.min(1,dt*(1.4+f.L));
+    f.x+=f.vx*dt;f.y+=f.vy*(1+.18*Math.sin(f.ph*1.3))*dt;f.rot+=f.spin*dt;
+    var c=man.crown;
+    if(f.L>0&&f.L<3&&man.state==2&&c&&f.x>c.x0&&f.x<c.x1&&py<=c.y&&f.y>=c.y){man.hatSnow=Math.min(5*geoNow.sc,man.hatSnow+.1*f.s);spawn(f);continue}
+    if(f.L>0&&f.L<3&&(h=hit(f.x,py,f.y))){add(h[0],(f.x-h[0].x0)/B|0,f.s*.55);spawn(f);if(i>=active)f.idle=true;continue}
+    if(f.y>H+30||f.x<-160||f.x>W+160){spawn(f);if(i>=active)f.idle=true}
+   }
+   for(i=chunks.length-1;i>=0;i--){
+    var ck=chunks[i];
+    if(ck.slide){
+     var sl=ck.slide;ck.x+=sl.dir*sl.v*dt;ck.y=sl.s.y-1.5;
+     if(sl.dir<0?ck.x<sl.fall:ck.x>sl.fall){ck.vx=sl.dir*sl.v*.55;ck.vy=-10*R();ck.slide=null}
+     continue;
+    }
+    ck.py=ck.y;ck.vy=Math.min(ck.vy+520*dt,420);ck.vx*=1-.6*dt;ck.x+=(ck.vx+base*.3)*dt;ck.y+=ck.vy*dt;
+    if(ck.vy>0&&(h=hit(ck.x,ck.py,ck.y))){add(h[0],(ck.x-h[0].x0)/B|0,ck.s*.55);chunks.splice(i,1)}
+    else if(ck.y>H+10)chunks.splice(i,1);
+   }
+   // Strong gusts lift powder off the tops of the piles.
+   if(Math.abs(base)>24&&!lite){
+    var s=surfaces[R()*surfaces.length|0];
+    if(s.ok&&R()<dt*Math.abs(base)*.9){var k=R()*s.c|0;if(s.h[k]>2.5){s.h[k]-=.3;powder.push({x:s.x0+k*B,y:s.y-s.h[k],vx:base*(1+R()),vy:-15-R()*25,life:1.2+R()*1.2,s:.8+R()})}}
+   }
+   for(i=powder.length-1;i>=0;i--){var p=powder[i];p.life-=dt;p.vy+=40*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)powder.splice(i,1)}
+   surfaces.forEach(function(s){if(s.ok)settle(s,dt)});
+   updateMan(dt);
+
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+   for(i=0;i<flakes.length;i++)if(flakes[i].L==0&&!flakes[i].idle)drawFlake(flakes[i]);
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
+   surfaces.forEach(function(s){if(s.ok)drawPile(s)});
+   for(i=0;i<flakes.length;i++)if(flakes[i].L==1&&!flakes[i].idle)drawFlake(flakes[i]);
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
+   drawMan(base);
+   ctx.globalAlpha=.95;
+   for(i=0;i<feeders.length;i++){var fd=feeders[i];ctx.drawImage(SOFT,fd.x-fd.s,fd.y-fd.s,fd.s*2,fd.s*2)}
+   for(i=0;i<chunks.length;i++){var cc=chunks[i];ctx.drawImage(CLUMP,cc.x-cc.s*1.4,cc.y-cc.s*1.4,cc.s*2.8,cc.s*2.8)}
+   for(i=0;i<powder.length;i++){var pw=powder[i];ctx.globalAlpha=Math.min(1,pw.life)*.7;ctx.drawImage(SOFT,pw.x-pw.s,pw.y-pw.s,pw.s*2,pw.s*2)}
+   for(i=0;i<flakes.length;i++)if(flakes[i].L>=2&&!flakes[i].idle)drawFlake(flakes[i]);
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
+  }
+  requestAnimationFrame(frame);
+ }
+
+ var holly='<svg viewBox="0 0 80 60"><path d="M40 34C30 22 14 22 4 30c6 1 8 5 7 9 4-2 8 0 9 4 3-3 8-3 10 0 2-4 6-6 10-9Z" fill="#1f6b42"/><path d="M40 34c10-12 26-12 36-4-6 1-8 5-7 9-4-2-8 0-9 4-3-3-8-3-10 0-2-4-6-6-10-9Z" fill="#17583a"/><path d="M40 34 12 31M40 34l28-3" stroke="#4fae78" stroke-width="1.2" opacity=".5"/><circle cx="36" cy="33" r="5" fill="#d1182f"/><circle cx="44" cy="33" r="5" fill="#b3122a"/><circle cx="40" cy="27" r="5" fill="#e3263d"/><circle cx="38.5" cy="25.5" r="1.4" fill="#fff" opacity=".6"/></svg>';
+ var snow=document.querySelector('.snow');
+ snowfall(snow);
+ snow.insertAdjacentHTML('beforeend',holly.replace('<svg','<svg class="holly holly-l"')+holly.replace('<svg','<svg class="holly holly-r"'));
+ var ls=document.querySelector('.loader-snow');
+ if(ls)flakes(40,ls,8);
+
+ var lights=document.querySelector('.xmas-lights');lights.classList.add('lights');
+ xmasLights(lights,{swagW:250,sag:11,top:4,wire:2,per:6,bw:10,bh:16});
+
+ // Soft out-of-focus holiday lights glowing behind the translucent tiles.
+ var glow='',gc=['#ff2e4a','#ffd04f','#2fe07f','#fff1c9','#4fb2ff'];
+ for(var q=0;q<14;q++)glow+='<span class="bokeh" style="--x:'+((q*29+7)%96)+'%;--y:'+((q*41+11)%92)+'%;--s:'+(90+(q*53)%150)+'px;--c:'+gc[q%5]+';--t:'+(4+q%4)+'s;--w:-'+(q*.7).toFixed(1)+'s"></span>';
+ document.querySelector('.app').insertAdjacentHTML('beforebegin','<div class="xmas-glow" aria-hidden="true">'+glow+'</div>');
 })();
 </script>
 </body>
