@@ -1,0 +1,206 @@
+Task: add multi-monitor support to the Corvus Kiosk app (Corvus OS PCs) and publish it as a quick app update.
+
+Use the newest kiosk source, the one the live 2.1.3 app on updates.corvuscommand.org was built from. That build has the phone-photo "Save to Downloads / Copy" feature (photoAction / forgetPhotos / 'photo:action' in src/main.js). Do not build from a copy without it, or the PCs lose that feature.
+
+## What it does
+New kiosk.conf settings (Corvus OS only; Windows ignores them; with one monitor nothing changes):
+- DISPLAY_MODE: "extend" (default), "duplicate" or "single"
+  - extend: the kiosk (top bar, pages, sign-in and lock screens) stays on the main screen. Every other screen shows its own page (DISPLAY_EXTEND_URL, or the start page if that's empty). That page uses the same session, so it is wiped with it and hidden while the kiosk is locked or nobody is signed in.
+  - duplicate: every monitor shows the main screen.
+  - single: only the main screen is on.
+- DISPLAY_PRIMARY: "" or "1" = the first monitor Cage found, "2" = the second, or a connector name such as "HDMI-A-1" or "DP-1".
+- DISPLAY_EXTEND_URL: the page for the other screens. It is always allowed, like the start page.
+
+How it works: Cage stretches its one window over all monitors. The new src/displays.js speaks Wayland's wlr-output-management protocol directly over $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY (the same protocol wlr-randr uses; Cage 0.2.0 supports it and applies the requested x/y). It turns monitors on or off and places them. main.js then lays out the kiosk inside the main screen's rectangle and adds a WebContentsView for each extra screen. No OS change and no new packages are needed. Live USBs run the app built into the ISO, so they only get this with the next ISO build.
+
+## Changes
+1. New file src/displays.js: full content at the end of this prompt.
+
+2. src/config.js, in loadConfig() right after the `gpu:` line:
+```js
+        // several monitors (Corvus OS): "extend" (default), "duplicate" or "single"
+        displayMode: (() => {
+            const m = String(raw.DISPLAY_MODE || '').toLowerCase();
+            return m === 'duplicate' || m === 'mirror' ? 'duplicate' : m === 'single' || m === 'main' ? 'single' : 'extend';
+        })(),
+        displayPrimary: String(raw.DISPLAY_PRIMARY || '').trim(),
+        // what the other screens show with "extend" (empty = the start page)
+        displayExtendUrl: (() => {
+            const u = String(raw.DISPLAY_EXTEND_URL || '').trim();
+            if (!u) return '';
+            return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u;
+        })(),
+```
+
+3. src/allowlist.js, buildAllowlist(): startUrl may now be a list. Replace the single try/catch that adds the start-page rule with:
+```js
+    // (Also the page the other screens show: startUrl can be a list.)
+    for (const u of [].concat(startUrl).filter(Boolean)) {
+        try {
+            const s = new URL(u);
+            const dir = s.pathname.replace(/\/[^/]*$/, '');
+            if (s.hostname) rules.push({ scheme: s.protocol, host: s.hostname.toLowerCase(), exact: true, port: s.port, pathPrefix: dir });
+        } catch { /* invalid start URL: nothing to add */ }
+    }
+```
+
+4. src/main.js:
+- Add `const { createDisplays } = require('./displays');` after the officer require.
+- At both buildAllowlist calls (start of runKiosk and in applyConfig), pass `[cfg.startUrl, cfg.displayExtendUrl]` instead of `cfg.startUrl`.
+- Replace `function layout() {...}` with this code:
+```js
+    const sameBounds = (a, b) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+    function layout() {
+        if (!win || !content || win.isDestroyed()) return;
+        const a = area();
+        const top = toolbarHeight();
+        // the on-screen keyboard takes the bottom of the screen: pages get shorter
+        const kb = oskShown ? oskHeight() : 0;
+        const want = { x: a.x, y: a.y + top, width: a.width, height: Math.max(0, a.height - top - kb) };
+        for (const t of tabs) {
+            if (!sameBounds(t.view.getBounds(), want)) t.view.setBounds(want);
+        }
+        if (osk && oskShown) {
+            const k = { x: a.x, y: a.y + a.height - kb, width: a.width, height: kb };
+            if (!sameBounds(osk.getBounds(), k)) osk.setBounds(k);
+        }
+        layoutScreens(a);
+    }
+
+    // ---------- several monitors (Corvus OS, DISPLAY_MODE) ----------
+    // The window covers every monitor that is on. The kiosk (top bar,
+    // pages, sign-in and lock screens) stays on the main screen; with
+    // "extend" every other screen gets a page of its own (DISPLAY_EXTEND_URL
+    // or the start page) in the same session: wiped with it, hidden while
+    // the kiosk is locked or nobody is signed in.
+    const DISPLAYS = !IS_WIN && !WINDOWED;
+    const displays = createDisplays({ log, onChange: () => layout() });
+    let screens = { main: null, extra: [] };
+    let extraViews = [];
+    let shellCss = null;     // key of the CSS that keeps the top bar UI on the main screen
+    let shellCssFor = '';
+    const extendUrl = () => cfg.displayExtendUrl || cfg.startUrl;
+    // the main screen's part of the window (all of it with one monitor)
+    function area() {
+        const [w, h] = win.getContentSize();
+        const m = screens.main;
+        if (!m || m.x >= w || m.y >= h) return { x: 0, y: 0, width: w, height: h };
+        return { x: m.x, y: m.y, width: Math.min(m.width, w - m.x), height: Math.min(m.height, h - m.y) };
+    }
+    const extraShown = () => firstLoadDone && !remoteLock && !needSignIn();
+    function layoutScreens(a) {
+        if (!DISPLAYS) return;
+        screens = displays.rects();
+        const [w, h] = win.getContentSize();
+        confineShell(a, a.width === w && a.height === h);
+        while (extraViews.length > screens.extra.length) {
+            const v = extraViews.pop();
+            try { win.contentView.removeChildView(v); } catch { /* already gone */ }
+            try { v.webContents.close(); } catch { /* already gone */ }
+        }
+        while (extraViews.length < screens.extra.length) extraViews.push(newExtraView());
+        screens.extra.forEach((r, i) => {
+            const b = { x: r.x, y: r.y, width: r.width, height: r.height };
+            if (!sameBounds(extraViews[i].getBounds(), b)) extraViews[i].setBounds(b);
+            extraViews[i].setVisible(extraShown());
+        });
+    }
+    function newExtraView() {
+        const view = new WebContentsView({
+            webPreferences: {
+                preload: path.join(__dirname, 'preload-page.js'),
+                partition: PARTITION,
+                contextIsolation: true,
+                sandbox: true,
+                nodeIntegration: false,
+                spellcheck: false,
+                plugins: true,
+                safeDialogs: true,
+                devTools: DEV,
+            },
+        });
+        view.setBackgroundColor('#ffffff');
+        view.setVisible(false);
+        win.contentView.addChildView(view);
+        if (osk && oskShown) win.contentView.addChildView(osk); // the keyboard stays on top
+        wireContent(view.webContents);
+        if (muted) view.webContents.setAudioMuted(true);
+        pushLocationTo(view.webContents);
+        view.webContents.loadURL(extendUrl()).catch(() => {});
+        log(`screens: page on another screen (${hostOf(extendUrl())})`);
+        return view;
+    }
+    // back to its own page, history gone (session wiped / setting changed)
+    function resetExtra(v) {
+        const wc = v.webContents;
+        if (wc.isDestroyed()) return;
+        wc.once('did-stop-loading', () => {
+            if (wc.isDestroyed()) return;
+            if (wc.navigationHistory) wc.navigationHistory.clear();
+            else wc.clearHistory();
+        });
+        wc.loadURL(extendUrl()).catch(() => {});
+    }
+    // the top bar UI is the window's own page: keep it (and its sign-in,
+    // lock and dialog screens) inside the main screen
+    function confineShell(a, whole) {
+        const key = whole ? '' : `${a.x},${a.y},${a.width},${a.height}`;
+        if (key === shellCssFor) return;
+        shellCssFor = key;
+        const wc = win.webContents;
+        if (shellCss) { wc.removeInsertedCSS(shellCss).catch(() => {}); shellCss = null; }
+        if (whole) return;
+        wc.insertCSS(`html{background:#000!important}body{position:fixed!important;left:${a.x}px!important;top:${a.y}px!important;`
+            + `width:${a.width}px!important;height:${a.height}px!important;transform:translateZ(0)}`)
+            .then((k) => { if (shellCssFor === key) shellCss = k; else wc.removeInsertedCSS(k).catch(() => {}); })
+            .catch(() => { shellCssFor = ''; });
+    }
+```
+- oskHeight: use `const { width: w, height: h } = area();` instead of `win.getContentSize()`.
+- updateVisibility(): after the tabs loop, add `for (const v of extraViews) v.setVisible(extraShown());`
+- endSession(): right after `goHome();`, add `for (const v of extraViews) resetExtra(v);`
+- In the mute function, after the tabs setAudioMuted loop, add `for (const v of extraViews) v.webContents.setAudioMuted(m);`
+- pushLocation(): add `for (const v of extraViews) pushLocationTo(v.webContents);`
+- createWindow(), at the start of the shell's `did-finish-load` handler, add `shellCss = null; shellCssFor = ''; // a reloaded top bar UI lost its screen CSS`
+- captureFrame(): use `const a = area(); const w = a.width;` instead of `const [w] = win.getContentSize();`. Change the full capture to `capturePage(a)` and the bar capture to `{ x: a.x, y: a.y, width: w, height: top }`.
+- pointAt(): use `const { x: ax, y: ay, width: w, height: h } = area();`. In the shell/overlay branch, return `{ wc: win.webContents, x: ax + wx, y: ay + wy }`. The page branch stays the same.
+- applyConfig(): add `const oldExtend = extendUrl();` before `cfg = loadConfig();`. After the closeOtherTabs line, add:
+```js
+        if (DISPLAYS) displays.configure(cfg.displayMode, cfg.displayPrimary);
+        if (extendUrl() !== oldExtend) for (const v of extraViews) resetExtra(v);
+```
+- In app.whenReady(), right after `createWindow();`, add:
+```js
+        if (DISPLAYS) {
+            displays.configure(cfg.displayMode, cfg.displayPrimary);
+            displays.start(screen);
+        }
+```
+(`screen` is already imported from electron.)
+
+5. config/kiosk.conf, after the FULL_EFFECTS block:
+```
+# PCs with more than one monitor (Corvus OS; on Windows use the
+# Windows display settings). One monitor: nothing changes.
+#   "extend"    = the kiosk on the main screen, every other screen
+#                 shows its own page (DISPLAY_EXTEND_URL)
+#   "duplicate" = every monitor shows the same as the main screen
+#   "single"    = only the main screen is used, the others stay off
+DISPLAY_MODE="extend"
+# Which monitor is the main screen: "1" = the first one Corvus OS finds,
+# "2" = the second... or its connector name, e.g. "HDMI-A-1" or "DP-1"
+# (the kiosk log lists them: "screens: 1 = ..."). Empty = 1.
+DISPLAY_PRIMARY=""
+# What the other screens show with "extend". Empty = the start page.
+# This site is always allowed, like the start page.
+DISPLAY_EXTEND_URL=""
+```
+Settings are not required: the defaults in the code are extend / screen 1.
+
+## Check, then publish
+- Run `node --check` on the changed files, then `npm run smoke`. On Windows the display code is off, so this only proves nothing else broke.
+- Publish: run "Publish App Update.cmd", then "Send Update to Server.cmd", as version 2.1.4 or higher. The server already has a 2.1.3. Install-AppUpdate.ps1 refuses the app if release\update\config.tar.gz isn't the server's current one. The server is on CONFIG_SERIAL=20261208154758, config.tar.gz sha256 82eb905975776ef37d7731b3f76abed8e28413c6c0027f4b1253d8713f4fd1bd. If yours differs, fetch manifest.txt and config.tar.gz from https://updates.corvuscommand.org/ into release\update first, so the newer settings on the server aren't overwritten.
+- Tested so far: displays.js against a fake Wayland compositor, which checks the wire format, one apply per mode and no re-apply loop. It has not been tested on real Cage or real multi-monitor hardware. Known limits: touch input on a multi-monitor PC may map across all screens, and live view/recording in the console shows only the main screen.
+
+## src/displays.js (full file)
+```js
