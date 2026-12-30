@@ -172,7 +172,7 @@ kbd{
 
 /* ---------- Service grid ---------- */
 main{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
   gap:var(--gap);min-height:0;
 }
 /* Tile 10 sits under tile 8. The banner artwork already carries the name, so it covers the
@@ -235,7 +235,7 @@ main{
 .tile:hover .spot{opacity:1}
 
 /* Logo sits directly on the tile with a soft brand-colored glow and a divider. */
-.logo{--pad:4%;position:relative;flex:0 0 40%;align-self:stretch;min-width:0;margin:2% 0}
+.logo{--pad:4%;position:relative;flex:0 0 37%;align-self:stretch;min-width:0;margin:2% 0}
 .logo::before{
   content:"";position:absolute;inset:-12% -4%;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(var(--c),.26),rgba(var(--c),.07) 55%,transparent);
@@ -248,6 +248,7 @@ main{
 .tile:hover .logo::before,.tile:focus-visible .logo::before{opacity:1}
 /* Pinned inside its box so artwork can never resize the tile. */
 .logo img{
+  filter:drop-shadow(0 6px 14px #0008);
   position:absolute;inset:var(--pad);display:block;width:calc(100% - var(--pad) * 2);height:calc(100% - var(--pad) * 2);object-fit:contain;
   transition:transform .3s var(--ease);
 }
@@ -258,12 +259,12 @@ main{
 .info{flex:1;min-width:0;padding-right:clamp(10px,1vw,18px)}
 .tag{
   display:inline-flex;align-items:center;gap:6px;margin-bottom:clamp(6px,1vh,12px);padding:3px 9px 3px 8px;
-  font-family:var(--display);font-size:clamp(8px,.56vw,10px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  font-family:var(--display);font-size:clamp(8px,.62vw,12px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
   border:1px solid var(--gold-soft);border-radius:3px;background:#9985421a;
 }
 .tag::before{content:"";width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
-.name{display:block;font-family:var(--display);font-size:clamp(14px,1.28vw,25px);font-weight:700;letter-spacing:.02em;line-height:1.2;text-transform:uppercase;overflow-wrap:break-word}
-.desc{display:block;margin-top:clamp(5px,.8vh,9px);font-size:clamp(12px,.92vw,17px);font-weight:500;color:var(--muted);line-height:1.3}
+.name{display:block;font-family:var(--display);font-size:clamp(15px,1.45vw,29px);font-weight:700;letter-spacing:.03em;line-height:1.2;text-transform:uppercase;overflow-wrap:break-word}
+.desc{display:block;margin-top:clamp(5px,.8vh,9px);font-size:clamp(12px,1vw,19px);font-weight:500;color:var(--muted);line-height:1.3}
 .key{
   position:absolute;top:clamp(10px,1.4vh,16px);right:clamp(10px,1vw,16px);
   display:grid;place-items:center;width:clamp(26px,1.9vw,36px);height:clamp(26px,1.9vw,36px);
@@ -302,8 +303,9 @@ main{
 .tile[data-key="0"]{--c:200,30,45}
 .tile[data-key="1"] .logo{--pad:3%}
 .tile[data-key="2"] .logo{--pad:0%}
-.tile[data-key="4"] .logo,.tile[data-key="5"] .logo{flex-basis:43%;--pad:2%}
-.tile[data-key="6"] .logo{flex-basis:42%;--pad:3%}
+.tile[data-key="2"] .logo img{filter:drop-shadow(0 0 10px #ff2a3a59) brightness(1.12)}
+.tile[data-key="4"] .logo,.tile[data-key="5"] .logo{--pad:1%}
+.tile[data-key="6"] .logo{--pad:3%}
 .tile[data-key="8"] .logo{--pad:10%}
 .tile[data-key="8"] .logo img{left:50%;right:auto;width:auto;max-width:calc(100% - var(--pad) * 2);aspect-ratio:1;object-fit:cover;translate:-50% 0;border-radius:10px;border:1px solid #2f6fd0}
 .tile[data-key="9"] .logo{--pad:0%}
@@ -1575,7 +1577,7 @@ html.lite .crest-wrap,html.lite .crest-shine::before{animation:none}
   <div class="launcher-heading">
     <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Officer operations</div>
     <h1>Select a service <em>to launch</em></h1>
-    <p class="hint">Tap a tile, or press <kbd>1</kbd>–<kbd>9</kbd> or <kbd>0</kbd> on the keyboard.</p>
+    <p class="hint">Tap a tile, or press <kbd>1</kbd>–<kbd>9</kbd> on the keyboard.</p>
   </div>
   <div class="launcher-season">
     <span class="season-label"><span class="real-leaf-accent season-leaf tg" aria-hidden="true"></span><svg class="xm" viewBox="0 0 16 21" aria-hidden="true"><rect x="6" y="1.5" width="4" height="3" rx=".6" fill="#c9a24e"/><circle cx="8" cy="1.6" r="1.2" fill="none" stroke="#c9a24e" stroke-width=".8"/><circle cx="8" cy="12.5" r="7.5" fill="#c8102e"/><path d="M.8 11h14.4v3H.8z" fill="#e0c27a" opacity=".9"/><circle cx="5.3" cy="9.3" r="1.8" fill="#fff" opacity=".35"/></svg><svg class="ny" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.2 5.8 11.2 12 12-6.2.8-11.2 5.8-12 12-.8-6.2-5.8-11.2-12-12C6.2 11.2 11.2 6.2 12 0Z" fill="#f6dc92"/></svg><span class="tg">Happy Thanksgiving</span><span class="xm">Merry Christmas</span><span class="ny">Happy New Year</span></span>
@@ -1591,9 +1593,9 @@ html.lite .crest-wrap,html.lite .crest-shine::before{animation:none}
     <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
   </a>
 
-  <a class="tile" href="https://therms.app" target="_blank" rel="noopener noreferrer" data-key="2">
-    <span class="logo"><img src="optimized/therms.png" alt="" width="360" height="360" decoding="async" onerror="this.parentElement.classList.add('failed')"><span class="letter">T</span></span>
-    <span class="info"><span class="tag">Patrol</span><span class="name">Therms</span><span class="desc">Patrol &amp; reporting</span></span>
+  <a class="tile" href="https://corvuscommand.org/" target="_blank" rel="noopener noreferrer" data-key="2">
+    <span class="logo"><img src="assets/corvus-command-round.webp" alt="" width="480" height="480" decoding="async" onerror="this.parentElement.classList.add('failed')"><span class="letter">C</span></span>
+    <span class="info"><span class="tag">Portal</span><span class="name">Corvus Command</span><span class="desc">Officer portal</span></span>
     <span class="key">2</span>
     <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
   </a>
@@ -1644,13 +1646,6 @@ html.lite .crest-wrap,html.lite .crest-shine::before{animation:none}
     <span class="logo"><img src="optimized/cssgai.jpg" alt="" width="360" height="360" decoding="async" onerror="this.parentElement.classList.add('failed')"><span class="letter">C</span></span>
     <span class="info"><span class="tag">Portal</span><span class="name">CSSGAI</span><span class="desc">CSSGAI portal</span></span>
     <span class="key">9</span>
-    <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
-  </a>
-
-  <a class="tile banner" href="https://corvuscommand.org/" target="_blank" rel="noopener noreferrer" data-key="0">
-    <span class="logo"><img src="assets/corvus-command-logo.webp" alt="" width="2000" height="667" decoding="async" onerror="this.parentElement.classList.add('failed')"><span class="letter">C</span></span>
-    <span class="info"><span class="name">Corvus Command</span><span class="desc">Officer portal</span></span>
-    <span class="key">10</span>
     <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
   </a>
 </main>
